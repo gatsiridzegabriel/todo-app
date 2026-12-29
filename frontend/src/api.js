@@ -8,7 +8,8 @@ export async function api(url, method = 'GET', body) {
     },
     body: body && JSON.stringify(body), // ობიექტი -> ტექსტი
   });
-  const data = await res.json(); // პასუხი -> ობიექტი
-  if (!res.ok) throw new Error(data.message); // 400/401/500 -> შეცდომა
+  const data = await res.json().catch(() => null); // პასუხი -> ობიექტი (თუ სერვერი გათიშულია, null)
+  if (!res.ok) throw new Error(data?.message || 'სერვერთან დაკავშირება ვერ მოხერხდა'); // 400/401/500 -> შეცდომა
+  if (data === null) throw new Error('სერვერიდან არასწორი პასუხი მოვიდა');
   return data;
 }

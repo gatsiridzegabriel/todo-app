@@ -10,6 +10,7 @@ const userSchema = new mongoose.Schema({
 const taskSchema = new mongoose.Schema({
   title: { type: String, required: true },
   done: { type: Boolean, default: false }, // ახალი დავალება შეუსრულებელია
+  progress: { type: Number, default: 0, min: 0, max: 100 }, // შესრულების დონე (0-დან 100%-მდე)
   user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }, // ვისია დავალება
 });
 

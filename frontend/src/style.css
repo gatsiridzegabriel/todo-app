@@ -1,8 +1,1 @@
-body { font-family: system-ui, sans-serif; background: #eef3f1; color: #14332b; }
-main { max-width: 480px; margin: 40px auto; padding: 0 16px; }
-form { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
-input, button { font: inherit; padding: 8px; }
-li { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-ul { padding: 0; }
-span { flex: 1; overflow-wrap: anywhere; }
-.done { text-decoration: line-through; opacity: 0.6; }
+@import "tailwindcss"; /* Tailwind CSS-ის ჩართვა (v4) */

@@ -4,7 +4,7 @@
 რეგისტრაცია, შესვლა, დავალებების დამატება, ნახვა, შეცვლა, წაშლა.
 
 ## ტექნოლოგიები
-React (Vite), Node.js, Express, MongoDB Atlas (Mongoose), bcrypt, JWT.
+React (Vite, Tailwind CSS), Node.js, Express, MongoDB Atlas (Mongoose), bcrypt, JWT.
 
 ## ლოკალურად გაშვება (Node.js 22+)
 1. MongoDB Atlas-ში შექმენით უფასო კლასტერი, Database User და Network Access-ში დაამატეთ თქვენი IP.

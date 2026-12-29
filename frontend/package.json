@@ -1,7 +1,17 @@
 {
   "name": "frontend",
   "type": "module",
-  "scripts": { "dev": "vite" },
-  "dependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" },
-  "devDependencies": { "vite": "^7.0.0", "@vitejs/plugin-react": "^5.0.0" }
+  "scripts": {
+    "dev": "vite"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^5.0.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^7.0.0"
+  }
 }

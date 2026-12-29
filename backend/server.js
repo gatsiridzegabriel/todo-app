@@ -10,22 +10,25 @@ app.use(express.json()); // middleware: მოთხოვნის JSON-ს დ
 
 // ---------- რეგისტრაცია ----------
 app.post('/api/register', async (req, res) => {
-  const { name, email, password } = req.body; // ფორმიდან მოსული მონაცემები
-  if (!name || !email || !password || password.length < 6)
+  const { name, email, password } = req.body || {}; // ფორმიდან მოსული მონაცემები
+  const cleanName = typeof name === 'string' ? name.trim() : '';
+  const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  if (!cleanName || !cleanEmail || typeof password !== 'string' || password.length < 6)
     return res.status(400).json({ message: 'შეავსეთ ყველა ველი (პაროლი მინ. 6 სიმბოლო)' });
-  if (await User.findOne({ email })) // ელ. ფოსტის უნიკალურობის შემოწმება
+  if (await User.findOne({ email: cleanEmail })) // ელ. ფოსტის უნიკალურობის შემოწმება
     return res.status(400).json({ message: 'ეს ელ. ფოსტა უკვე რეგისტრირებულია' });
   const hash = await bcrypt.hash(password, 10); // 10 = salt rounds (სირთულე)
-  await User.create({ name, email, password: hash }); // ვინახავთ ჰეშს და არა პაროლს
+  await User.create({ name: cleanName, email: cleanEmail, password: hash }); // ვინახავთ ჰეშს და არა პაროლს
   res.status(201).json({ message: 'რეგისტრაცია წარმატებულია' }); // 201 = შეიქმნა
 });
 
 // ---------- შესვლა ----------
 app.post('/api/login', async (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password)
+  const { email, password } = req.body || {};
+  const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  if (!cleanEmail || typeof password !== 'string' || !password)
     return res.status(400).json({ message: 'შეიყვანეთ ელ. ფოსტა და პაროლი' });
-  const user = await User.findOne({ email }); // ვეძებთ მომხმარებელს
+  const user = await User.findOne({ email: cleanEmail }); // ვეძებთ მომხმარებელს
   // compare ადარებს შეყვანილ პაროლს შენახულ ჰეშს (true / false)
   if (!user || !(await bcrypt.compare(password, user.password)))
     return res.status(401).json({ message: 'ელ. ფოსტა ან პაროლი არასწორია' });
@@ -56,10 +59,22 @@ app.post('/api/tasks', auth, async (req, res) => { // Create
 });
 
 app.put('/api/tasks/:id', auth, async (req, res) => { // Update
-  const { title, done } = req.body;
+  const { title, done, progress } = req.body || {};
+  const updates = {};
+  if (title !== undefined) updates.title = title;
+  if (progress !== undefined) {
+    const value = Number(progress);
+    if (Number.isNaN(value) || value < 0 || value > 100)
+      return res.status(400).json({ message: 'პროცენტი უნდა იყოს 0-დან 100-მდე' });
+    updates.progress = value;
+    updates.done = value === 100; // 100%-ზე დავალება ავტომატურად შესრულებულია
+  } else if (done !== undefined) {
+    updates.done = done;
+    updates.progress = done ? 100 : 0; // მონიშვნისას 100%, მოხსნისას 0%
+  }
   const task = await Task.findOneAndUpdate(
     { _id: req.params.id, user: req.userId }, // რომელი (:id მისამართიდან)
-    { title, done }, // რა შეიცვალოს
+    updates, // რა შეიცვალოს
     { new: true, runValidators: true } // დააბრუნე განახლებული და შეამოწმე სქემით
   );
   if (!task) return res.status(404).json({ message: 'ვერ მოიძებნა' });
@@ -75,6 +90,8 @@ app.delete('/api/tasks/:id', auth, async (req, res) => { // Delete
 // შეცდომების დამუშავება: Express 5 async შეცდომებს თვითონ აგზავნის აქ
 app.use((err, req, res, next) => {
   console.error(err);
+  if (err.code === 11000) // MongoDB: უნიკალური ველის (ელ. ფოსტის) დუბლიკატი
+    return res.status(400).json({ message: 'ეს ელ. ფოსტა უკვე რეგისტრირებულია' });
   res.status(500).json({ message: 'სერვერის შეცდომა' });
 });
 
